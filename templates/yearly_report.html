@@ -6,84 +6,111 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Yearly Report</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .report-container { max-width: 1000px; margin: 35px auto; padding: 20px; }
-        .report-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 15px; margin: 25px 0; }
-        .report-card { background: var(--card-bg, white); color: var(--text-color, #222); border: 1px solid var(--border-color,#ddd); padding: 22px; border-radius: 12px; }
-        .report-card p { opacity: .7; margin-bottom: 5px; }
-        .report-card h2 { margin: 8px 0 0; }
-        .filter-form { display: flex; gap: 10px; margin: 20px 0; }
-        input, button { padding: 10px 14px; border-radius: 7px; border: 1px solid #ccc; }
-        button { cursor: pointer; }
-        .table-wrapper { overflow-x: auto; }
-        table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-        th, td { padding: 13px; text-align: left; border-bottom: 1px solid var(--border-color,#ddd); }
-        th { background: var(--card-bg,#f5f5f5); }
-    </style>
 </head>
 <body>
 
-<div class="report-container">
-    <a href="{{ url_for('reports') }}">← Back to Reports</a>
-    <h2>Yearly Report</h2>
+<div class="report-page">
 
-    <form method="GET" class="filter-form">
-        <input type="number" name="year" value="{{ selected_year }}" min="1900" max="2100" required>
-        <button type="submit">View Report</button>
+    <a class="report-back" href="{{ url_for('reports') }}">← Back to Reports</a>
+
+    <h1 class="page-title report-heading">Yearly Report</h1>
+    <p class="report-description">
+        Analyse your yearly financial performance and compare monthly activity.
+    </p>
+
+    <form method="GET" class="report-filter">
+        <label for="year">Select Year</label>
+        <input
+            class="form-control"
+            type="number"
+            id="year"
+            name="year"
+            value="{{ selected_year }}"
+            min="1900"
+            max="2100"
+            required
+        >
+        <button type="submit" class="btn-submit">View Report</button>
     </form>
 
-    <div class="report-grid">
-        <div class="report-card">
-            <p>Yearly Income</p>
-            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(total_income) }}</h2>
+    <div class="report-summary-grid">
+
+        <div class="metric-card income report-summary-card">
+            <p class="report-label">Yearly Income</p>
+            <div class="report-value text-success">
+                {{ session.get('currency', '₹') }}{{ "%.2f"|format(total_income) }}
+            </div>
         </div>
 
-        <div class="report-card">
-            <p>Yearly Expenses</p>
-            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(total_expense) }}</h2>
+        <div class="metric-card expense report-summary-card">
+            <p class="report-label">Yearly Expenses</p>
+            <div class="report-value text-danger">
+                {{ session.get('currency', '₹') }}{{ "%.2f"|format(total_expense) }}
+            </div>
         </div>
 
-        <div class="report-card">
-            <p>Yearly Savings</p>
-            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(balance) }}</h2>
+        <div class="metric-card balance report-summary-card">
+            <p class="report-label">Yearly Savings</p>
+            <div class="report-value">
+                {{ session.get('currency', '₹') }}{{ "%.2f"|format(balance) }}
+            </div>
         </div>
 
-        <div class="report-card">
-            <p>Savings Percentage</p>
-            <h2>{{ savings_percentage }}%</h2>
+        <div class="metric-card warning report-summary-card">
+            <p class="report-label">Savings Percentage</p>
+            <div class="report-value">{{ savings_percentage }}%</div>
+        </div>
+
+    </div>
+
+    <div class="table-section">
+        <h2>Monthly Comparison – {{ selected_year }}</h2>
+
+        <div class="report-table-wrapper">
+            <table class="custom-table">
+                <thead>
+                    <tr>
+                        <th>Month</th>
+                        <th>Income</th>
+                        <th>Expenses</th>
+                        <th>Balance</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for month in monthly_data %}
+                    <tr>
+                        <td>{{ month.name }}</td>
+                        <td class="text-success">
+                            {{ session.get('currency', '₹') }}{{ "%.2f"|format(month.income) }}
+                        </td>
+                        <td class="text-danger">
+                            {{ session.get('currency', '₹') }}{{ "%.2f"|format(month.expense) }}
+                        </td>
+                        <td>
+                            {{ session.get('currency', '₹') }}{{ "%.2f"|format(month.balance) }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4">No monthly records available for this year.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
         </div>
     </div>
 
-    <h3>Monthly Comparison – {{ selected_year }}</h3>
-
-    <div class="table-wrapper">
-        <table>
-            <thead>
-                <tr>
-                    <th>Month</th>
-                    <th>Income</th>
-                    <th>Expenses</th>
-                    <th>Balance</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for month in monthly_data %}
-                <tr>
-                    <td>{{ month.name }}</td>
-                    <td>{{ session.get('currency', '₹') }}{{ "%.2f"|format(month.income) }}</td>
-                    <td>{{ session.get('currency', '₹') }}{{ "%.2f"|format(month.expense) }}</td>
-                    <td>{{ session.get('currency', '₹') }}{{ "%.2f"|format(month.balance) }}</td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+    <div class="metric-card expense report-summary-card">
+        <p class="report-label">Highest Spending Month</p>
+        <div class="report-value">
+            {{ highest_spending_month.name }}
+        </div>
+        <small>
+            {{ session.get('currency', '₹') }}{{ "%.2f"|format(highest_spending_month.expense) }} spent
+        </small>
     </div>
 
-    <div class="report-card" style="margin-top:20px;">
-        <p>Highest Spending Month</p>
-        <h2>{{ highest_spending_month.name }}</h2>
-        <p>{{ session.get('currency', '₹') }}{{ "%.2f"|format(highest_spending_month.expense) }} spent</p>
-    </div>
 </div>
 
 </body>

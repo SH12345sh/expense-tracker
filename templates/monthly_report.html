@@ -6,66 +6,81 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Monthly Report</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .report-container { max-width: 950px; margin: 35px auto; padding: 20px; }
-        .report-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(200px,1fr)); gap: 15px; margin: 25px 0; }
-        .report-card { background: var(--card-bg, white); color: var(--text-color, #222); border: 1px solid var(--border-color,#ddd); padding: 22px; border-radius: 12px; }
-        .report-card p { margin-bottom: 5px; opacity: .7; }
-        .report-card h2 { margin: 8px 0 0; }
-        .filter-form { display: flex; gap: 10px; flex-wrap: wrap; margin: 20px 0; }
-        input, button { padding: 10px 14px; border-radius: 7px; border: 1px solid #ccc; }
-        button { cursor: pointer; }
-        .back-link { display: inline-block; margin-bottom: 15px; }
-    </style>
 </head>
 <body>
 
-<div class="report-container">
-    <a class="back-link" href="{{ url_for('reports') }}">← Back to Reports</a>
-    <h2>Monthly Report</h2>
+<div class="report-page">
 
-    <form method="GET" class="filter-form">
-        <input type="month" name="month" value="{{ selected_month }}" required>
-        <button type="submit">View Report</button>
+    <a class="report-back" href="{{ url_for('reports') }}">← Back to Reports</a>
+
+    <h1 class="page-title report-heading">Monthly Report</h1>
+    <p class="report-description">
+        Review your income, expenses and savings for a selected month.
+    </p>
+
+    <form method="GET" class="report-filter">
+        <label for="month">Select Month</label>
+        <input
+            class="form-control"
+            type="month"
+            id="month"
+            name="month"
+            value="{{ selected_month }}"
+            required
+        >
+        <button type="submit" class="btn-submit">View Report</button>
     </form>
 
-    <div class="report-grid">
-        <div class="report-card">
-            <p>Total Income</p>
-            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(total_income) }}</h2>
+    <div class="report-summary-grid">
+
+        <div class="metric-card income report-summary-card">
+            <p class="report-label">Total Income</p>
+            <div class="report-value text-success">
+                {{ session.get('currency', '₹') }}{{ "%.2f"|format(total_income) }}
+            </div>
         </div>
 
-        <div class="report-card">
-            <p>Total Expenses</p>
-            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(total_expense) }}</h2>
+        <div class="metric-card expense report-summary-card">
+            <p class="report-label">Total Expenses</p>
+            <div class="report-value text-danger">
+                {{ session.get('currency', '₹') }}{{ "%.2f"|format(total_expense) }}
+            </div>
         </div>
 
-        <div class="report-card">
-            <p>Remaining Balance</p>
-            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(balance) }}</h2>
+        <div class="metric-card balance report-summary-card">
+            <p class="report-label">Remaining Balance</p>
+            <div class="report-value">
+                {{ session.get('currency', '₹') }}{{ "%.2f"|format(balance) }}
+            </div>
         </div>
 
-        <div class="report-card">
-            <p>Savings Percentage</p>
-            <h2>{{ savings_percentage }}%</h2>
+        <div class="metric-card warning report-summary-card">
+            <p class="report-label">Savings Percentage</p>
+            <div class="report-value">{{ savings_percentage }}%</div>
         </div>
 
-        <div class="report-card">
-            <p>Total Transactions</p>
-            <h2>{{ transaction_count }}</h2>
+        <div class="metric-card neutral report-summary-card">
+            <p class="report-label">Total Transactions</p>
+            <div class="report-value">{{ transaction_count }}</div>
         </div>
 
-        <div class="report-card">
-            <p>Highest Expense</p>
+        <div class="metric-card expense report-summary-card">
+            <p class="report-label">Highest Expense</p>
             {% if highest_expense %}
-                <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(highest_expense[1]|float) }}</h2>
+                <div class="report-value text-danger">
+                    {{ session.get('currency', '₹') }}{{ "%.2f"|format(highest_expense[1]|float) }}
+                </div>
                 <small>{{ highest_expense[0] }} – {{ highest_expense[2] }}</small>
             {% else %}
-                <h2>₹0.00</h2>
+                <div class="report-value">
+                    {{ session.get('currency', '₹') }}0.00
+                </div>
                 <small>No expenses recorded</small>
             {% endif %}
         </div>
+
     </div>
+
 </div>
 
 </body>

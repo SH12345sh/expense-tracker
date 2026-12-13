@@ -285,3 +285,193 @@ html, body {
     margin: 2px 0;           /* 🌟 CHANGED: Reduced space between the text rows */
     opacity: 0.85;           /* Softens text color slightly for a premium feel */
 }
+
+
+/* ==============================
+   REPORT PAGES
+================================ */
+
+.report-page {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+}
+
+.report-heading {
+    margin-bottom: 8px;
+}
+
+.report-description {
+    color: #64748b;
+    margin-bottom: 25px;
+}
+
+.report-back {
+    display: inline-block;
+    color: #3b82f6;
+    text-decoration: none;
+    margin-bottom: 20px;
+    font-weight: 600;
+}
+
+.report-back:hover {
+    text-decoration: underline;
+}
+
+.report-filter {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: white;
+    padding: 20px;
+    border-radius: 12px;
+    margin: 22px 0 28px;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+}
+
+.report-filter label {
+    font-weight: 600;
+    color: #475569;
+}
+
+.report-filter .form-control {
+    width: auto;
+    min-width: 180px;
+}
+
+.report-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin: 25px 0 35px;
+}
+
+.report-summary-card {
+    min-width: 0;
+}
+
+.report-summary-card .report-label {
+    color: #64748b;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.report-summary-card .report-value {
+    color: #0f172a;
+    font-size: 25px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+.report-summary-card small {
+    display: block;
+    color: #64748b;
+    margin-top: 8px;
+}
+
+.report-section-title {
+    color: #0f172a;
+    font-size: 20px;
+    margin: 30px 0 15px;
+}
+
+.report-table-wrapper {
+    overflow-x: auto;
+}
+
+.report-table-wrapper .custom-table {
+    min-width: 600px;
+}
+
+.report-link-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 20px;
+    margin-top: 28px;
+}
+
+.report-link-card {
+    display: block;
+    background: white;
+    color: #0f172a;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+    text-decoration: none;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.report-link-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.10);
+}
+
+.report-link-icon {
+    font-size: 28px;
+    margin-bottom: 15px;
+}
+
+.report-link-card h3 {
+    margin: 0 0 10px;
+    color: #0f172a;
+}
+
+.report-link-card p {
+    color: #64748b;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.report-link-action {
+    display: inline-block;
+    color: #3b82f6;
+    font-weight: 600;
+    margin-top: 18px;
+}
+
+/* Report page dark mode */
+
+body.dark-mode .report-description,
+body.dark-mode .report-summary-card .report-label,
+body.dark-mode .report-summary-card small,
+body.dark-mode .report-link-card p {
+    color: #94a3b8;
+}
+
+body.dark-mode .report-filter,
+body.dark-mode .report-link-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+body.dark-mode .report-filter label,
+body.dark-mode .report-summary-card .report-value,
+body.dark-mode .report-section-title,
+body.dark-mode .report-link-card,
+body.dark-mode .report-link-card h3 {
+    color: #f8fafc;
+}
+
+@media (max-width: 600px) {
+    .report-page {
+        width: 92%;
+        margin: 25px auto;
+    }
+
+    .report-filter {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .report-filter .form-control,
+    .report-filter .btn-submit {
+        width: 100%;
+    }
+
+    .report-summary-card .report-value {
+        font-size: 22px;
+    }
+}

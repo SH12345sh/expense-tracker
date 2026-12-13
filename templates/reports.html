@@ -6,64 +6,52 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Reports</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <style>
-        .reports-container {
-            max-width: 950px;
-            margin: 40px auto;
-            padding: 20px;
-        }
-        .report-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-            gap: 20px;
-            margin-top: 25px;
-        }
-        .report-card {
-            background: var(--card-bg, white);
-            color: var(--text-color, #222);
-            padding: 25px;
-            border-radius: 14px;
-            text-decoration: none;
-            border: 1px solid var(--border-color, #ddd);
-            transition: 0.2s;
-        }
-        .report-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 5px 18px rgba(0,0,0,0.10);
-        }
-        .report-card h3 { margin-top: 0; }
-        .report-card p { opacity: 0.75; }
-        .report-icon { font-size: 30px; }
-    </style>
 </head>
 <body>
 
-<div class="reports-container">
-    <h2>Reports</h2>
-    <p>Select the report you want to view.</p>
+<div class="page-wrapper">
 
-    <div class="report-grid">
+    {% include 'navbar.html' %}
 
-        <a href="{{ url_for('monthly_report') }}" class="report-card">
-            <div class="report-icon">📅</div>
+    <!-- Keep your existing report-page content here -->
+
+</div>
+
+<div class="report-page">
+
+    <h1 class="page-title report-heading">Reports</h1>
+    <p class="report-description">
+        Choose a report to understand and review your financial activity.
+    </p>
+
+    <div class="report-link-grid">
+
+        <a href="{{ url_for('monthly_report') }}" class="report-link-card">
+            <div class="report-link-icon">📅</div>
             <h3>Monthly Report</h3>
-            <p>View monthly income, expenses and savings.</p>
+            <p>View monthly income, expenses, savings and highest expenses.</p>
+            <span class="report-link-action">View Monthly Report →</span>
         </a>
 
-        <a href="{{ url_for('yearly_report') }}" class="report-card">
-            <div class="report-icon">📊</div>
+        <a href="{{ url_for('yearly_report') }}" class="report-link-card">
+            <div class="report-link-icon">📊</div>
             <h3>Yearly Report</h3>
-            <p>Analyse yearly performance and monthly comparisons.</p>
+            <p>Compare yearly income, expenses and monthly financial performance.</p>
+            <span class="report-link-action">View Yearly Report →</span>
         </a>
 
-        <a href="{{ url_for('overall_report') }}" class="report-card">
-            <div class="report-icon">💰</div>
+        <a href="{{ url_for('overall_report') }}" class="report-link-card">
+            <div class="report-link-icon">💰</div>
             <h3>Overall Summary</h3>
-            <p>View your complete financial summary.</p>
+            <p>Get a complete overview of your lifetime income, expenses and savings.</p>
+            <span class="report-link-action">View Overall Summary →</span>
         </a>
 
     </div>
+
 </div>
+
+{% include 'footer.html' %}
 
 </body>
 </html>
