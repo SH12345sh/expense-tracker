@@ -5,7 +5,11 @@ import os
 
 app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
-DB_PATH = r"E:\ExpenseTracker\expenses.db"
+DB_PATH = (
+    os.path.join("/data", "expenses.db")
+    if os.path.isdir("/data")
+    else os.path.join(os.path.dirname(os.path.abspath(__file__)), "expenses.db")
+)
 app.secret_key = 'your_super_secret_session_passcode_here'
 
 def init_db():
