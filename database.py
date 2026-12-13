@@ -8,7 +8,10 @@ cursor.execute("""
 CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT UNIQUE NOT NULL,
-    password TEXT NOT NULL
+    password TEXT NOT NULL,
+    currency TEXT DEFAULT '₹',
+    monthly_budget REAL DEFAULT 0,
+    budget_threshold INTEGER DEFAULT 80
 )
 """)
 

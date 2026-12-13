@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Overall Summary</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .report-container { max-width: 950px; margin: 35px auto; padding: 20px; }
+        .report-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(210px,1fr)); gap: 18px; margin-top: 25px; }
+        .report-card { background: var(--card-bg, white); color: var(--text-color, #222); border: 1px solid var(--border-color,#ddd); padding: 25px; border-radius: 12px; }
+        .report-card p { opacity: .7; margin-bottom: 8px; }
+        .report-card h2 { margin: 0; }
+    </style>
+</head>
+<body>
+
+<div class="report-container">
+    <a href="{{ url_for('reports') }}">← Back to Reports</a>
+    <h2>Overall Financial Summary</h2>
+    <p>Your complete financial overview since you started using the application.</p>
+
+    <div class="report-grid">
+        <div class="report-card">
+            <p>Lifetime Income</p>
+            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(total_income) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <p>Lifetime Expenses</p>
+            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(total_expense) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <p>Total Savings / Balance</p>
+            <h2>{{ session.get('currency', '₹') }}{{ "%.2f"|format(balance) }}</h2>
+        </div>
+
+        <div class="report-card">
+            <p>Overall Savings Percentage</p>
+            <h2>{{ savings_percentage }}%</h2>
+        </div>
+
+        <div class="report-card">
+            <p>Total Transactions</p>
+            <h2>{{ transaction_count }}</h2>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
