@@ -27,7 +27,7 @@
             name="year"
             value="{{ selected_year }}"
             min="1900"
-            max="2100"
+            max="{{ current_year }}"
             required
         >
         <button type="submit" class="btn-submit">View Report</button>
@@ -101,15 +101,23 @@
         </div>
     </div>
 
-    <div class="metric-card expense report-summary-card">
-        <p class="report-label">Highest Spending Month</p>
+<div class="metric-card expense report-summary-card">
+    <p class="report-label">Highest Spending Month</p>
+
+    {% if highest_spending_month %}
         <div class="report-value">
             {{ highest_spending_month.name }}
         </div>
         <small>
             {{ session.get('currency', '₹') }}{{ "%.2f"|format(highest_spending_month.expense) }} spent
         </small>
-    </div>
+    {% else %}
+        <div class="report-value">
+            No spending recorded
+        </div>
+        <small>No expenses were recorded for this year.</small>
+    {% endif %}
+</div>
 
 </div>
 

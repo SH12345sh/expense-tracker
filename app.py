@@ -2,6 +2,8 @@ from flask import Flask, render_template, request, redirect, url_for, session, j
 import sqlite3
 from werkzeug.security import generate_password_hash, check_password_hash
 import os
+import calendar
+from datetime import datetime, date
 
 app = Flask(__name__)
 basedir = os.path.abspath(os.path.dirname(__file__))
@@ -11,6 +13,14 @@ DB_PATH = (
     else os.path.join(os.path.dirname(os.path.abspath(__file__)), "expenses.db")
 )
 app.secret_key = 'your_super_secret_session_passcode_here'
+
+def validate_transaction_date(value):
+    try:
+        transaction_date = date.fromisoformat(value)
+    except (ValueError, TypeError):
+        return False
+
+    return transaction_date <= date.today()
 
 def init_db():
     conn = sqlite3.connect(DB_PATH, timeout=10)
@@ -90,10 +100,6 @@ def signup():
             # STEP 2: Hash password
             hashed_password = generate_password_hash(password)
 
-            print("\n========== SIGNUP DEBUG ==========")
-            print("Username:", username)
-            print("Password:", password)
-            print("Hash:", hashed_password)
 
 # Insert user
             cursor.execute(
@@ -102,18 +108,16 @@ def signup():
             )
             conn.commit()
 
-            print("User inserted successfully.")
-
             # Fetch the new user
             cursor.execute(
                 "SELECT id, username, currency FROM users WHERE username = ?",
             (username,)
             )
             new_user = cursor.fetchone()
-
-            print("Fetched User:", new_user)
-            print("========== END SIGNUP ==========\n")
             
+            if not new_user:
+                return "Unable to create account. Please try again.", 500
+
             # 🌟 STEP 4: Clear any old ghost sessions and establish a fresh connection!
             session.clear()
             session['user_id'] = new_user[0]
@@ -132,6 +136,7 @@ def signup():
     return render_template('signup.html')
     
 # --- 3. SIGN IN / LOGIN ROUTE ---
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
 
@@ -143,31 +148,22 @@ def login():
         username = request.form.get('username', '').strip()
         password = request.form.get('password', '').strip()
 
-        print("\n========== LOGIN DEBUG ==========")
-        print("Username entered:", repr(username))
-        print("Password entered:", repr(password))
-
         if not username or not password:
             return "Username and Password are required!", 400
 
         conn = sqlite3.connect(DB_PATH, timeout=10)
         cursor = conn.cursor()
 
-        cursor.execute(
-            "SELECT id, username, password, currency FROM users WHERE username=?",
-            (username,)
-        )
+        try:
+            cursor.execute(
+                "SELECT id, username, password, currency FROM users WHERE username=?",
+                (username,)
+            )
 
-        user = cursor.fetchone()
+            user = cursor.fetchone()
 
-        print("Database returned:", user)
-
-        if user:
-            print("Password Match:", check_password_hash(user[2], password))
-        else:
-            print("User not found in database")
-
-        conn.close()
+        finally:
+            conn.close()
 
         if user and check_password_hash(user[2], password):
 
@@ -177,14 +173,9 @@ def login():
             session['username'] = user[1]
             session['currency'] = user[3] if user[3] else '₹'
 
-            print("LOGIN SUCCESS")
-
             return redirect(url_for('dashboard'))
 
         else:
-
-            print("LOGIN FAILED")
-
             return "Invalid Username or Password!", 401
 
     return render_template('login.html')
@@ -254,54 +245,84 @@ def dashboard():
 # --- 2. ADD EXPENSE ROUTE ---
 @app.route('/add', methods=['GET', 'POST'])
 def add_expense():
-    # SECURITY GATE: Boot out unauthenticated users
     if 'user_id' not in session:
         return redirect(url_for('login'))
+
+    today = date.today().isoformat()
+
     if request.method == 'POST':
-        amount = request.form['amount']
-        category = request.form['category']
-        date = request.form['date']
-        user_id = session['user_id'] # <-- Pull the active user identification token
+        amount = request.form.get('amount', '').strip()
+        category = request.form.get('category', '').strip()
+        transaction_date = request.form.get('date', '').strip()
+
+        if not validate_transaction_date(transaction_date):
+            return "Invalid date. Please select today or an earlier date.", 400
+
+        try:
+            amount = float(amount)
+            if amount <= 0:
+                return "Amount must be greater than zero.", 400
+        except ValueError:
+            return "Please enter a valid amount.", 400
+
+        if not category:
+            return "Category is required.", 400
+
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
 
-        # UPDATED: Insert the user_id alongside your metric entries
         cursor.execute(
             "INSERT INTO expenses (user_id, amount, category, date) VALUES (?, ?, ?, ?)",
-            (user_id, amount, category, date)
+            (session['user_id'], amount, category, transaction_date)
         )
+
         conn.commit()
         conn.close()
 
-        # FIX: Send users straight back to the working application view dashboard
         return redirect(url_for('dashboard'))
-    return render_template('add_expense.html')
+
+    return render_template('add_expense.html', today=today)
 
 # --- 3. INCOME ENTRY ROUTE ---
 @app.route('/income', methods=['GET', 'POST'])
 def income():
-    # SECURITY GATE: Boot out unauthenticated users
     if 'user_id' not in session:
         return redirect(url_for('login'))
+
+    today = date.today().isoformat()
+
     if request.method == 'POST':
-        amount = request.form['amount']
-        source = request.form['source']
-        date = request.form['date']
-        user_id = session['user_id'] # <-- Pull the active user identification token
+        amount = request.form.get('amount', '').strip()
+        source = request.form.get('source', '').strip()
+        transaction_date = request.form.get('date', '').strip()
+
+        if not validate_transaction_date(transaction_date):
+            return "Invalid date. Please select today or an earlier date.", 400
+
+        try:
+            amount = float(amount)
+            if amount <= 0:
+                return "Amount must be greater than zero.", 400
+        except ValueError:
+            return "Please enter a valid amount.", 400
+
+        if not source:
+            return "Income source is required.", 400
+
         conn = sqlite3.connect(DB_PATH)
         cursor = conn.cursor()
 
-        # UPDATED: Insert the user_id alongside your metric entries
         cursor.execute(
             "INSERT INTO income (user_id, amount, source, date) VALUES (?, ?, ?, ?)",
-            (user_id, amount, source, date)
+            (session['user_id'], amount, source, transaction_date)
         )
+
         conn.commit()
         conn.close()
 
-        # FIX: Send users straight back to the working application view dashboard
         return redirect(url_for('dashboard'))
-    return render_template('income.html')
+
+    return render_template('income.html', today=today)
 
 
 @app.route("/history")
@@ -370,17 +391,6 @@ def delete(id):
     conn.close()
 
     return redirect(url_for('history'))
-
-
-
-
-from datetime import datetime
-import calendar
-
-
-from datetime import datetime
-import calendar
-
 
 # REPORTS HOME PAGE
 @app.route('/reports')
@@ -476,14 +486,18 @@ def yearly_report():
 
     user_id = session['user_id']
 
+    current_year = date.today().year
+
     try:
         selected_year = int(request.args.get(
-            'year', datetime.now().year
+            'year', current_year
         ))
-        if not 1900 <= selected_year <= 2100:
+
+        if not 1900 <= selected_year <= current_year:
             raise ValueError
-    except ValueError:
-        selected_year = datetime.now().year
+
+    except (ValueError, TypeError):
+        selected_year = current_year
 
     year_text = str(selected_year)
 
@@ -544,14 +558,20 @@ def yearly_report():
         if total_income > 0 else 0
     )
 
-    highest_spending_month = max(
-        monthly_data,
-        key=lambda item: item['expense']
+    spending_months = [
+        month for month in monthly_data
+        if month['expense'] > 0
+    ]
+
+    highest_spending_month = (
+        max(spending_months, key=lambda item: item['expense'])
+        if spending_months else None
     )
 
     return render_template(
         'yearly_report.html',
         selected_year=selected_year,
+        current_year=current_year,
         total_income=total_income,
         total_expense=total_expense,
         balance=balance,
@@ -616,23 +636,39 @@ def edit_expense(id):
     current_user_id = session['user_id']
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
+    today = date.today().isoformat()
+
     if request.method == 'POST':
-        amount = request.form['amount']
-        category = request.form['category']
-        date = request.form['date']
-        # Secure Update: Only allow update if this transaction belongs to the logged-in user
-        cursor.execute(
-            """
+        amount = request.form.get('amount', '').strip()
+        category = request.form.get('category', '').strip()
+        transaction_date = request.form.get('date', '').strip()
+
+        if not validate_transaction_date(transaction_date):
+            conn.close()
+            return "Invalid date. Please select today or an earlier date.", 400
+
+        try:
+            amount = float(amount)
+            if amount <= 0:
+                conn.close()
+                return "Amount must be greater than zero.", 400
+        except ValueError:
+            conn.close()
+            return "Please enter a valid amount.", 400
+
+        if not category:
+            conn.close()
+            return "Category is required.", 400
+
+        cursor.execute("""
             UPDATE expenses
-            SET amount=?,
-                category=?,
-                date=?
+            SET amount=?, category=?, date=?
             WHERE id=? AND user_id=?
-            """,
-            (amount, category, date, id, current_user_id)
-        )
+        """, (amount, category, transaction_date, id, current_user_id))
+
         conn.commit()
         conn.close()
+
         return redirect('/history')
     # Secure Select: Fetch data only if it belongs to this logged-in user
     cursor.execute(
@@ -647,7 +683,8 @@ def edit_expense(id):
         return "Record not found or unauthorized!", 404
     return render_template(
         'edit_expense.html',
-        expense=expense
+        expense=expense,
+        today=today
     )
 
 
@@ -680,25 +717,39 @@ def edit_income(id):
     current_user_id = session['user_id']
     conn = sqlite3.connect(DB_PATH)
     cursor = conn.cursor()
+    today = date.today().isoformat()
 
     if request.method == 'POST':
-        amount = request.form['amount']
-        source = request.form['source']
-        date = request.form['date']
+        amount = request.form.get('amount', '').strip()
+        source = request.form.get('source', '').strip()
+        transaction_date = request.form.get('date', '').strip()
 
-        # Secure Update: Only allow update if this income record belongs to the logged-in user
-        cursor.execute(
-            """
+        if not validate_transaction_date(transaction_date):
+            conn.close()
+            return "Invalid date. Please select today or an earlier date.", 400
+
+        try:
+            amount = float(amount)
+            if amount <= 0:
+                conn.close()
+                return "Amount must be greater than zero.", 400
+        except ValueError:
+            conn.close()
+            return "Please enter a valid amount.", 400
+
+        if not source:
+            conn.close()
+            return "Income source is required.", 400
+
+        cursor.execute("""
             UPDATE income
-            SET amount=?,
-                source=?,
-                date=?
+            SET amount=?, source=?, date=?
             WHERE id=? AND user_id=?
-            """,
-            (amount, source, date, id, current_user_id)
-        ) 
+        """, (amount, source, transaction_date, id, current_user_id))
+
         conn.commit()
         conn.close()
+
         return redirect('/history')
 
     # Explicit Selection: Forces index array matching for [0: id, 1: amount, 2: source, 3: date]
@@ -714,7 +765,8 @@ def edit_income(id):
         return "Record not found or unauthorized!", 404
     return render_template(
         'edit_income.html',
-        income=income
+        income=income,
+        today=today
     )
 
 @app.route('/settings', methods=['GET', 'POST'])
